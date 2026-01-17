@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大師遺跡 歴史クイズ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #e2e8f0;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-card {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* トップページの縁取り装飾 */
+        #start-screen {
+            border: 8px double #94a3b8;
+            padding: 40px 20px;
+            border-radius: 12px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #f8fafc;
+        }
+
+        .title-font {
+            font-family: 'Shippori Mincho', serif;
+        }
+
+        .btn-option {
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+            text-align: left;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            width: 100%;
+            font-weight: 500;
+            background: white;
+        }
+
+        .btn-option:hover:not(:disabled) {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+        }
+
+        .btn-option.correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+            font-weight: bold;
+        }
+
+        .btn-option.wrong {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .supervisor {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        /* イラスト用のアニメーション */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .illust-container {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card" id="app">
+    <!-- Start Screen -->
+    <div id="start-screen" class="text-center">
+        <!-- イラスト：火炎土器のイメージ -->
+        <div class="illust-container mb-6">
+            <svg width="140" height="140" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- 燃え上がる炎（土器の上部突起） -->
+                <path d="M20 35C20 35 15 25 25 15C35 5 45 20 45 20C45 20 50 10 65 15C80 20 75 35 75 35" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M15 40C15 40 10 30 20 20C30 10 35 30 35 30" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+                <path d="M85 40C85 40 90 30 80 20C70 10 65 30 65 30" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+                
+                <!-- 土器本体 -->
+                <path d="M20 40H80L75 85C75 88 72 90 68 90H32C28 90 25 88 25 85L20 40Z" fill="#d97706" fill-opacity="0.1" stroke="#92400e" stroke-width="3"/>
+                
+                <!-- 縄目模様（テクスチャ） -->
+                <path d="M22 50L78 50M24 60L76 60M26 70L74 70M28 80L72 80" stroke="#92400e" stroke-width="1" stroke-dasharray="2 2"/>
+                <path d="M35 40V90M50 40V90M65 40V90" stroke="#92400e" stroke-width="1.5" stroke-opacity="0.3"/>
+                
+                <!-- 渦巻き紋様 -->
+                <circle cx="50" cy="55" r="6" stroke="#92400e" stroke-width="2"/>
+                <circle cx="35" cy="45" r="4" stroke="#92400e" stroke-width="1.5"/>
+                <circle cx="65" cy="45" r="4" stroke="#92400e" stroke-width="1.5"/>
+            </svg>
+        </div>
+
+        <h1 class="title-font text-4xl font-bold text-slate-800 mb-4 tracking-wider">大師遺跡<br><span class="text-2xl">歴史クイズ</span></h1>
+        
+        <div class="w-16 h-1 bg-amber-600 mb-6"></div>
+        
+        <p class="text-slate-600 mb-10 leading-relaxed font-medium">
+            一万年の時を超えて。<br>
+            縄文から平安まで、遺跡が語る<br>
+            かつての暮らしを紐解きましょう。
+        </p>
+        
+        <button onclick="startQuiz()" class="bg-amber-700 hover:bg-amber-800 text-white font-bold py-4 px-12 rounded-full text-xl transition-all shadow-lg hover:shadow-2xl transform hover:scale-105 active:scale-95">
+            クイズ開始
+        </button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden">
+        <div class="flex justify-between items-center mb-6">
+            <span id="progress-text" class="text-sm font-bold text-amber-800 bg-amber-50 px-4 py-1.5 rounded-full border border-amber-100">1 / 20</span>
+            <span id="score-current" class="text-sm font-bold text-slate-500">正解数: 0</span>
+        </div>
+        
+        <h2 id="question-text" class="text-xl font-bold text-slate-800 mb-8 leading-relaxed min-h-[3.5em]">問題文がここに入ります。</h2>
+        
+        <div id="options-container" class="mb-6">
+            <!-- Options will be generated here -->
+        </div>
+
+        <div id="explanation-area" class="hidden p-5 bg-amber-50 border-l-4 border-amber-600 rounded-r-xl mb-6 shadow-sm">
+            <p id="explanation-text" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <button id="next-btn" onclick="nextQuestion()" class="hidden w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+            次へ
+        </button>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="hidden text-center my-auto">
+        <div class="mb-6 inline-block p-4 bg-amber-50 rounded-full">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-amber-700">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">クイズ完了！</h2>
+        <p id="result-message" class="text-slate-500 mb-6">お疲れ様でした。結果は...</p>
+        
+        <div class="text-6xl font-bold text-amber-700 mb-8">
+            <span id="final-score">0</span><span class="text-2xl text-slate-300 mx-2">/</span><span class="text-2xl text-slate-300">20</span>
+        </div>
+        
+        <div class="space-y-4">
+            <button onclick="resetQuiz()" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold py-4 rounded-xl transition-all shadow-md hover:shadow-lg">
+                もう一度挑戦する
+            </button>
+            <button onclick="finishQuiz()" class="w-full bg-white border-2 border-slate-200 hover:bg-slate-50 text-slate-600 font-bold py-4 rounded-xl transition-all">
+                終了する
+            </button>
+        </div>
+    </div>
+
+    <!-- Final Thanks Screen -->
+    <div id="thanks-screen" class="hidden text-center my-auto">
+        <h2 class="text-3xl font-bold text-slate-800 mb-6 title-font">ありがとうございました！</h2>
+        <div class="w-20 h-1 bg-amber-600 mx-auto mb-6"></div>
+        <p class="text-slate-600 leading-relaxed">
+            大師遺跡の歴史に触れていただき、<br>
+            誠にありがとうございました。
+        </p>
+    </div>
+
+    <div class="supervisor">監修 中島義健</div>
+</div>
+
+<script>
+    const questions = [
+        { q: "大師遺跡で確認されている最も古い営みは何年前のものですか？", a: ["約10,500年前", "約5,700年前", "約2,000年前", "約1,000年前"], ex: "大師遺跡では約10,500年前（縄文時代早期）の遺構が確認されています。" },
+        { q: "縄文時代早期の遺構として確認されているものはどれですか？", a: ["3基の土坑（穴）", "竪穴住居", "石組のカマド", "高床倉庫"], ex: "縄文時代早期のものとしては、3基の土坑が確認されています。" },
+        { q: "縄文時代前期後半（約5,700年前）の集落の規模はどのくらいでしたか？", a: ["10軒前後の竪穴住居", "1軒のみ", "50軒以上の大規模集落", "住居は見つかっていない"], ex: "この時期、10軒前後の竪穴住居からなる集落が形成されていました。" },
+        { q: "縄文時代の土坑から見つかった動物の骨はどれですか？", a: ["シカやサケ科の魚", "イノシシとクマ", "ウマとウシ", "ニワトリ"], ex: "土坑からはシカやサケ科の魚の骨が出土しており、当時の食生活がうかがえます。" },
+        { q: "縄文時代の人々が身につけていたとされるアクセサリーは何ですか？", a: ["滑石（かっせき）製の耳飾り", "金の指輪", "貝殻のネックレス", "鉄のブレスレット"], ex: "滑石で作られた耳飾りが出土しています。" },
+        { q: "大師遺跡の平安時代の集落は、標高およそ何メートルの場所にありますか？", a: ["1,000m", "500m", "1,500m", "2,000m"], ex: "標高約1,000mの高原地帯に平安時代の集落が広がっていました。" },
+        { q: "平安時代の遺構として確認された竪穴住居は何軒ですか？", a: ["8軒", "2軒", "4軒", "12軒"], ex: "平安時代の竪穴住居は8軒確認されています。" },
+        { q: "全ての平安時代の住居に備わっていた調理設備は何ですか？", a: ["石を組んだ粘土貼りのカマド", "いろり", "鉄製のコンロ", "屋外の共同炊事場"], ex: "すべての住居に、北壁側に石を組んで粘土を貼ったカマドが作られていました。" },
+        { q: "集落の中で最も規模が大きかった住居の番号は何ですか？", a: ["H-4号", "H-1号", "H-2号", "H-3号"], ex: "H-4号住居が約37.5平方メートルと、集落で最大の規模を誇ります。" },
+        { q: "最大の住居（H-4号）の床面積は、最小の住居（H-3号）の約何倍ですか？", a: ["3倍以上", "1.5倍", "2倍", "10倍"], ex: "最小のH-3号（約10.5㎡）に対し、最大のH-4号（約37.5㎡）は3倍以上の広さがあります。" },
+        { q: "墨書土器にはっきりと書かれていた文字は何ですか？", a: ["前", "大", "神", "田"], ex: "土器の底に墨で「前」と書かれた「墨書土器」が見つかっています。" },
+        { q: "「前」と書かれた土器が主に出土したのはどの住居ですか？", a: ["H-4号", "H-1号", "H-2号", "H-3号"], ex: "「前」と書かれた土器は、最大の住居であるH-4号から見つかりました。" },
+        { q: "全国的に珍しい祭祀用具で、H-4号住居から出土した鉄器は何ですか？", a: ["鉄鐸（てったく）", "鉄剣（てっけん）", "鉄釜（てつがま）", "鉄鏡（てっきょう）"], ex: "祭祀（まつり）に使われたとされる希少な「鉄鐸」がH-4号から出土しました。" },
+        { q: "日常の実用的な道具として使われた「刀子（とうし）」とは何のことですか？", a: ["小刀（カッターナイフのようなもの）", "鉄の矢尻", "料理用の鍋", "糸を紡ぐ道具"], ex: "刀子（とうし）は現代のカッターナイフやナイフのように使われた実用的な鉄製品です。" },
+        { q: "大師遺跡で見つかった、遠方の愛知県や岐阜県で焼かれた陶器は何ですか？", a: ["灰釉（かいゆう）陶器", "備前焼", "縄文土器", "須恵器"], ex: "愛知・岐阜方面（東海地方）で作られた高級な「灰釉陶器」が持ち込まれていました。" },
+        { q: "平安時代の住居跡から「大量に」出土した果物の種は何ですか？", a: ["桃（モモ）", "リンゴ", "ブドウ", "カキ"], ex: "住居跡からは桃の種が大量に出土しており、食用や祭祀に使われたと考えられます。" },
+        { q: "水洗選別調査で確認された、当時の栽培作物はどれですか？", a: ["イネ、アワ、キビ、麦、豆類", "ジャガイモ", "トマト", "カボチャ"], ex: "土を洗って調べる調査で、五穀などの栽培作物の種が多数見つかりました。" },
+        { q: "住人が家を去る際に行われた「廃屋の儀礼」で壊されたものは何ですか？", a: ["カマド", "玄関の扉", "貯蔵用の穴", "水汲み場"], ex: "引っ越しの際、カマドの一部を壊す「カマド壊しの儀礼」が行われていました。" },
+        { q: "カマドを壊した理由の一つとして考えられている信仰は何ですか？", a: ["「廃屋神」などの悪神が住み着くのを防ぐため", "次の住人が使えないようにするため", "壊すことで新しい家が建つと信じられていたため", "税金を逃れるための証明にするため"], ex: "空き家に悪神が住み着くのを防ぐといった信仰的な意味があったと推測されています。" },
+        { q: "カマドを壊した後の工程として確認されている行為はどれですか？", a: ["構築材を積み上げて焼く", "水をかける", "粘土で完全に埋める", "跡形もなく運び出す"], ex: "壊したカマドの材料を積み上げ、火を焚いて焼き固める工程が確認されています。" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let shuffledQuestions = [];
+    let audioContext;
+    let isAnswered = false;
+
+    function playSound(type) {
+        if (!audioContext) return;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        const now = audioContext.currentTime;
+        if (type === 'correct') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.exponentialRampToValueAtTime(1100, now + 0.1);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        } else {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, now);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        }
+        osc.start(now);
+        osc.stop(now + 0.5);
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startQuiz() {
+        if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        shuffledQuestions = shuffleArray([...questions]);
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('thanks-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        isAnswered = false;
+        const qData = shuffledQuestions[currentQuestionIndex];
+        const correctAnswer = qData.a[0];
+        const shuffledOptions = shuffleArray([...qData.a]);
+        document.getElementById('progress-text').innerText = `${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+        document.getElementById('score-current').innerText = `正解数: ${score}`;
+        document.getElementById('question-text').innerText = qData.q;
+        document.getElementById('explanation-area').classList.add('hidden');
+        document.getElementById('next-btn').classList.add('hidden');
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        shuffledOptions.forEach(option => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option shadow-sm';
+            btn.innerText = option;
+            btn.onclick = () => handleAnswer(btn, option, correctAnswer, qData.ex);
+            container.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(selectedBtn, selectedOption, correctAnswer, explanation) {
+        if (isAnswered) return;
+        isAnswered = true;
+        const allButtons = document.querySelectorAll('.btn-option');
+        if (selectedOption === correctAnswer) {
+            selectedBtn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            selectedBtn.classList.add('wrong');
+            playSound('wrong');
+            allButtons.forEach(btn => { if (btn.innerText === correctAnswer) btn.classList.add('correct'); });
+        }
+        allButtons.forEach(btn => btn.disabled = true);
+        document.getElementById('explanation-text').innerText = explanation;
+        document.getElementById('explanation-area').classList.remove('hidden');
+        document.getElementById('next-btn').classList.remove('hidden');
+        document.getElementById('next-btn').innerText = (currentQuestionIndex === shuffledQuestions.length - 1) ? '結果を見る' : '次へ';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < shuffledQuestions.length) showQuestion(); else showResult();
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('final-score').innerText = score;
+        let msg = "";
+        if (score === 20) msg = "完璧です！大師遺跡マスターですね！";
+        else if (score >= 15) msg = "素晴らしい！大師遺跡にとても詳しいですね。";
+        else if (score >= 10) msg = "合格点です！解説を読んでさらに深めましょう。";
+        else msg = "もう一度挑戦して、大師遺跡について学びましょう！";
+        document.getElementById('result-message').innerText = msg;
+    }
+
+    function resetQuiz() { startQuiz(); }
+    function finishQuiz() {
+        document.getElementById('result-screen').classList.add('hidden');
+        document.getElementById('thanks-screen').classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>
